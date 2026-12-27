@@ -9,6 +9,7 @@ import {
   getTvList,
   getTrending,
   discoverMovies,
+  discoverTv,
   type MovieListCategory,
   type TvListCategory,
 } from "@/lib/tmdb/service";

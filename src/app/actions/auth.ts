@@ -12,8 +12,8 @@ export type ActionState = {
   message?: string;
   devUrl?: string;
   devVerificationUrl?: string;
-  user?: AuthUser;
-  profile?: ProfileRecord;
+  user?: AuthUser | null;
+  profile?: ProfileRecord | null;
   watchlistKeys?: string[];
 };
 
@@ -28,10 +28,6 @@ const signInSchema = z.object({
   email: z.string().trim().min(3).max(254),
   password: z.string().min(1).max(200),
 });
-
-function okSession(): ActionState {
-  return { ok: true };
-}
 
 export async function signUpAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   try {
@@ -49,7 +45,7 @@ export async function signUpAction(_prev: ActionState, formData: FormData): Prom
     return {
       ok: true,
       message: "Account created. Check your inbox to verify your email address.",
-      devVerificationUrl: res.devVerificationUrl ?? res.devUrl,
+      devVerificationUrl: res.devVerificationUrl,
     };
   } catch (err) {
     return actionError(err);
@@ -67,7 +63,7 @@ export async function signInAction(_prev: ActionState, formData: FormData): Prom
     if (!res.ok) return { ok: false, error: res.message };
     const snapshot = await getSessionSnapshot();
     revalidatePath("/", "layout");
-    return { ok: true, ...okSession(), user: res.user, profile: snapshot.profile, watchlistKeys: snapshot.watchlistKeys };
+    return { ok: true, user: res.user, profile: snapshot.profile, watchlistKeys: snapshot.watchlistKeys };
   } catch (err) {
     return actionError(err);
   }
@@ -129,7 +125,7 @@ export async function verifyEmailAction(token: string): Promise<ActionState> {
     if (!res.ok) return { ok: false, error: res.message };
     const snapshot = await getSessionSnapshot();
     revalidatePath("/", "layout");
-    return { ok: true, message: "Email verified — welcome to Lumière.", user: snapshot.user ?? undefined, profile: snapshot.profile, watchlistKeys: snapshot.watchlistKeys };
+    return { ok: true, message: "Email verified — welcome to Lumière.", user: snapshot.user, profile: snapshot.profile, watchlistKeys: snapshot.watchlistKeys };
   } catch (err) {
     return actionError(err);
   }
